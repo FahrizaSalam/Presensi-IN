@@ -1,0 +1,35 @@
+# Task List: Sistem Presensi Online RFID (MQTT HiveMQ + Laravel + MySQL + Bootstrap)
+
+- [x] Phase 1: Environment Setup & Project Initialization
+  - [x] Initialize Git repository
+  - [x] Create Laravel application with MySQL database configuration
+  - [x] Setup Bootstrap 5 frontend layout
+  - [x] Install `php-mqtt/client` package
+- [x] Phase 2: Database Design & Models (Prodi Teknik Komputer)
+  - [x] Migration & Model: `Course` (Kode, Nama MK, SKS, Dosen, flag is_session_active)
+  - [x] Migration & Model: `Student` (NIM, Nama, RFID UID, Prodi Teknik Komputer, Kelas)
+  - [x] Migration & Model: `AttendanceSession` (Sesi per Mata Kuliah: status OPEN/CLOSED)
+  - [x] Migration & Model: `Attendance` (Log Kehadiran: relasi student, course, session)
+  - [x] Seeders for sample Teknik Komputer courses and students
+- [x] Phase 3: CRUD Mata Kuliah & Fitur Nyalakan/Matikan Sesi
+  - [x] `CourseController`: CRUD (Store, Update, Delete)
+  - [x] `CourseController`: Method `toggleSession` (Nyalakan / Matikan sesi presensi per mata kuliah)
+  - [x] View CRUD Mata Kuliah (Bootstrap 5) dengan tombol aksi "Nyalakan Sesi" & "Matikan Sesi"
+  - [x] Aturan Single Active Session (auto-switch sesi aktif terintegrasi)
+- [x] Phase 4: MQTT Service & Background Worker Layer
+  - [x] `MqttService`: Publish status sesi (`OPEN`/`CLOSED`) ke HiveMQ saat toggle ditekan
+  - [x] Artisan Command `php artisan mqtt:listen-presensi`:
+    - Listen topic `prodi/tekkom/rfid/tap`
+    - Cek mata kuliah dengan sesi berstatus OPEN
+    - Validasi RFID UID terhadap data mahasiswa Teknik Komputer
+    - Simpan log presensi jika valid; tolak jika sesi mati
+    - Publish feedback status ke HiveMQ
+  - [x] Script Python Mock RFID Tester (`tools/mock_rfid_publisher.py`)
+- [x] Phase 5: Live Monitoring & Riwayat Presensi
+  - [x] Live Monitor View per Mata Kuliah aktif (`attendance/live.blade.php`) dengan AJAX Polling real-time
+  - [x] CRUD Mahasiswa Teknik Komputer & Fitur Registrasi/Pairing Kartu RFID (`students/index.blade.php`)
+  - [x] Halaman Rekapitulasi Kehadiran per Mata Kuliah & Tanggal (`attendance/history.blade.php`)
+- [x] Phase 6: Hardware Firmware & Final Verification
+  - [x] Firmware ESP32 + MFRC522 Arduino sketch (`firmware/esp32_rfid_mqtt.ino`)
+  - [x] Diagram pinout hardware dan panduan rangkaian di `firmware/README.md`
+  - [x] Pengujian menyeluruh: Toggle Sesi MK -> Tap RFID -> Database -> Live Monitor (PASS 100%)
