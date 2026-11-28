@@ -135,6 +135,72 @@ class AttendanceSystemTest extends TestCase
             'total_present' => 1,
             'nim' => '2210511001',
             'name' => 'Ahmad Fauzi',
+            'initials' => 'AF',
         ]);
+    }
+
+    public function test_all_views_render_cleanly_in_active_and_standby_states(): void
+    {
+        // Empty / standby state
+        $this->get(route('dashboard'))->assertStatus(200)->assertSee('Presensi Belum Dinyalakan');
+        $this->get(route('courses.index'))->assertStatus(200)->assertSee('Daftar Mata Kuliah');
+        $this->get(route('students.index'))->assertStatus(200)->assertSee('Daftar Mahasiswa Teknik Komputer');
+        $this->get(route('attendance.live'))->assertStatus(200)->assertSee('Tidak Ada Sesi Presensi yang Sedang Aktif');
+        $this->get(route('attendance.history'))->assertStatus(200)->assertSee('Riwayat Kehadiran Mahasiswa');
+
+        // Active state with seeded sample records
+        $course = Course::create([
+            'code' => 'TK3102',
+            'name' => 'Arsitektur Komputer',
+            'sks' => 3,
+            'lecturer' => 'Dr. Eng. Supriyanto',
+            'is_session_active' => true,
+        ]);
+
+        $session = AttendanceSession::create([
+            'course_id' => $course->id,
+            'title' => 'Pertemuan 1',
+            'session_date' => now()->toDateString(),
+            'opened_at' => now(),
+            'status' => 'OPEN',
+        ]);
+
+        $student = Student::create([
+            'nim' => '2210511002',
+            'name' => 'Siti Nurhaliza',
+            'rfid_uid' => 'A345B6C7',
+            'prodi' => 'Teknik Komputer',
+            'class_group' => 'TK-A',
+            'angkatan' => 2022,
+        ]);
+
+        Attendance::create([
+            'attendance_session_id' => $session->id,
+            'course_id' => $course->id,
+            'student_id' => $student->id,
+            'rfid_uid' => 'A345B6C7',
+            'tapped_at' => now(),
+            'status' => 'HADIR',
+        ]);
+
+        $this->assertSame('SN', $student->initials);
+
+        $this->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Arsitektur Komputer')
+            ->assertSee('Siti Nurhaliza');
+        $this->get(route('courses.index'))
+            ->assertStatus(200)
+            ->assertSee('Sesi Aktif: Arsitektur Komputer');
+        $this->get(route('students.index'))
+            ->assertStatus(200)
+            ->assertSee('Siti Nurhaliza');
+        $this->get(route('attendance.live'))
+            ->assertStatus(200)
+            ->assertSee('Live Streaming MQTT')
+            ->assertSee('Siti Nurhaliza');
+        $this->get(route('attendance.history'))
+            ->assertStatus(200)
+            ->assertSee('Siti Nurhaliza');
     }
 }

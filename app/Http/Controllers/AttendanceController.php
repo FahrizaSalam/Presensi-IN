@@ -77,6 +77,7 @@ class AttendanceController extends Controller
                     'id' => $att->id,
                     'nim' => $att->student ? $att->student->nim : '-',
                     'name' => $att->student ? $att->student->name : 'Tidak Terdaftar',
+                    'initials' => $att->student ? $att->student->initials : 'NA',
                     'class_group' => $att->student ? $att->student->class_group : '-',
                     'rfid_uid' => $att->rfid_uid,
                     'tapped_at' => $att->tapped_at ? $att->tapped_at->format('H:i:s') : '-',
